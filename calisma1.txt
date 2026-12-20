@@ -1,0 +1,1752 @@
+// =========================================================================================
+//  C PROGRAMLAMA — TEKRAR SORULARI
+//  Necati Ergin C Dersleri, 1–45. dersler (temellerden struct'lara kadar)
+//  Kaynak: github.com/necatiergin/C_LANGUAGE_COURSE_CODE ders notları
+// =========================================================================================
+
+  Soru türleri:
+    [KODLA]     Kodu sen yazacaksın. Çözümü bilerek verilmedi.
+    Her sorunun altında >> CEVABIN: ya da >> KODUN: diye bir boş alan var.
+    [NE YAZAR?] Kodu çalıştırmadan, kafanda çöz.
+    [AÇIKLA]    Kavramı kendi cümlelerinle anlat.
+
+  Kısa cevaplar dosyanın en sonundaki CEVAP ANAHTARI bölümünde. Önce kendin dene!
+  Not: Örnek kodlarda #include satırları ve main gövdesi kısalık için yazılmadı.
+
+
+// -----------------------------------------------------------------------------------------
+//  KONU 1: Temel Kavramlar, Operatörler, Sequence Point, Tür Dönüşümleri
+// -----------------------------------------------------------------------------------------
+
+Soru 1-) [AÇIKLA]
+	Tanımsız davranış (undefined behavior), belirsiz davranış (unspecified behavior) ve
+	derleyiciye bağlı davranış (implementation-defined behavior) arasındaki farkı birer
+	örnekle açıklayın.
+
+	>> CEVABIN:
+
+	udefined behavior: yazılan kodun vereceği çıktıyı sadece allahın bilmesi durumuna denir, programcı dönen şeyi bilemez.
+		Sıfıra bölme, init edilmemiş değişkeni kullanma, invalid pointerı dereference etmek bunlara orektir.
+
+	unspecified behavior: derleyicinin vereceği kararı öngöremediğimiz durumlara denir.
+		int res = foo() + bar();
+		burada foo'nun bar'dan önce çağırılacağını garanti edemeyiz.
+
+	imlementation-defined behavior: derleyiciler arası farklı davranış sergileyebilecek durumlar için bu terim kullanılır.
+		kötü bir örnekle açıklayacak olursak; programcının int türünü 4 byte varsayarak yazdığını ele alalım, 
+
+		void copy_int(void* dest, void* source) {
+			unsigned char* pdest = (unsigned char*)dest;
+			unsigned char* psource = (unsigned char*)source;
+
+			size_t cntbyte = 4;
+			while(cntbyte--)
+				*pdest++ = *psource++;
+		}
+
+		bu kod int türünün 2 veya 8 byte oldugu bir sistemde calısamaz bu da sistem bagımlılıgını gosteriyor ama 
+		bu kumedeki oreklere en cok derleyicilerin bize sundugu keywordlerin kullanımı ornek verilir ornegin _sgets fonksiyonunu
+		microsoft derleyicisinde kullanabiliyoruz ama gcc de bunu kullanan bir kodu derleyemeyiz.
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 2-) [AÇIKLA]
+	Aşağıdaki satır neden tanımsız davranıştır? Sequence point kavramını kullanarak
+	açıklayın.
+
+		int x = 5;
+		int y = x + x++;
+
+	>> CEVABIN:
+
+	x'in sequence point kullanılmadan aynı ifade içinde birden fazla kullanılması ub oluşturur. 
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 3-) [AÇIKLA]
+	C dilinde sequence point oluşturan 4 operatör hangileridir? Her biri için yan
+	etkinin ne zaman tamamlandığını söyleyin.
+
+	>> CEVABIN:
+
+	&& || :? , ; 
+
+	if (x++ && ++x)		-> x++ ifadesi saglandıktan sonra ve operatoru sp olusturur.
+	y = --x ? ++x : x;	-> --x ifadesinden sonra x in yenni değeri non zero ise ++x in değeri y ye atanır ama eğer zeroysa x atanır.
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 4-) [AÇIKLA]
+	a = f1() + f2() * 5; ifadesinde f2'nin f1'den önce çağrılacağı garanti midir? Neden?
+
+	>> CEVABIN:
+	garanti değildir. kod derleyicinin yaptığı optimizasyondan sonra değişebilir. operator onceligine gore carpma islemi once işleme sokulacaksada 
+	once f1'in mi f2'nin mi çağırılacağı garanti altında değildir.
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 5-) [NE YAZAR?]
+	Ekrana ne yazar? Neden?
+
+		int x = 10, y = 3;
+		double val = x / y;
+		printf("%f\n", val);
+
+	>> CEVABIN:
+	x/y işlemi int türünden yapılır (3) ve sonuc atama sırasında double a cast edilir ekranda da 3.0 yazar.
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 6-) [NE YAZAR?]
+	Ekrana ne yazar? Hangi tür dönüşümü kuralı devreye giriyor?
+
+		int x = -1;
+		unsigned int y = 3;
+		if (x > y)
+		    printf("Dogru\n");
+		else
+		    printf("Yanlis\n");
+
+	>> CEVABIN:
+	x ve y karşılaştırması unsigned int türünde yapılır. x'in yeni değeri MAX_INT - 1 olur. 
+	programcı tabiriyle bu kod always true'dur.
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 7-) [NE YAZAR?]
+	val değişkeninin değeri ne olur? Koşul operatörünün 2. ve 3. operandı arasındaki tür
+	dönüşümünü açıklayın.
+
+		int x = 10;
+		double dval = 4.5;
+		double val = (x > 5 ? x : dval) / 3;
+
+	>> CEVABIN:
+
+	ternary sonucuna göre cast işlemi değişmez önceden bilinir. 
+	ternary operatörünün operandlarından cast merdiveninde en üstte olan dobule olduğundan x>5 koşulu 
+	int olan x nesneyi bize verse de bu x double a cast edilerek verilir. 3 e bölündeyse val = 3.33 olur.
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 8-) [NE YAZAR?]
+	Ekrana ne yazar? (char işaretli kabul edin)
+
+		signed char c1 = -5;
+		unsigned char c2 = c1;
+		printf("%u\n", c2);
+
+	>> CEVABIN:
+
+	atama sırasında signed char, unsigned char türüne cast edilir.
+	UCHAR_MAX - 5 değerini yazar. usigned char max 255 oldugundan c2 = 250 olur.
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 9-) [AÇIKLA]
+	İşaretli tamsayı türlerinde taşma ile işaretsiz türlerde taşma arasındaki fark
+	nedir?
+
+	>> CEVABIN:
+	işaretli türlerde overflow durumu ub oluştururken işaretsiz türlerde max değerden sonra 
+	eklenen +1, o değeri 0 yapar. bu davranış tanımlıdır.
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 10-) [AÇIKLA]
+	C dilinde sizeof('A') neyin boyutunu verir? C++'ta durum farklı mıdır?
+
+	>> CEVABIN:
+	C++ da ne verdiğini bilmiyorum, ancak C dilinde 'A' int turden oldugu için int türünün büyüklüğünü verir.
+	C++ da sanırım char turdendi ve sizeof, char ın buyuklugunu veriyordu.
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 11-) [AÇIKLA]
+	int x = x; şeklinde yerel bir tanımlama neden sorunludur? Bir ismin scope'u
+	bildirimde nerede başlar?
+
+	>> CEVABIN:
+	ismin scopu ilk sequence pointi gordugunde baslar. x initialize edilirken atanan değerin ismi 
+	name-lookup a girdiğinde soldaki x in değerini alır. soldaki x zaten garbage value tasıdıgıdan aynı değer kalır bişey değişmez.
+
+
+// -----------------------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------------------
+//  KONU 2: Kontrol Deyimleri ve Önişlemci
+// -----------------------------------------------------------------------------------------
+
+Soru 12-) [NE YAZAR?]
+	Ekrana ne yazar?
+
+		int i;
+		for (i = 0; i < 5; ++i);
+		    printf("%d", i);
+
+	>> CEVABIN:
+		01234 yazar.
+		gözden kaçırmışım.. for satırıda ; varmış.
+			i nin değeri for deyiminin sonunda 5 olacagından printf te 5 yazar.
+			
+
+// -----------------------------------------------------------------------------------------
+
+Soru 13-) [NE YAZAR?]
+	Ekrana ne yazar? (Bu kod C'de geçerli midir, C++'ta?)
+
+		for (int i = 0; i < 5; ++i) {
+		    int i = 7;
+		    printf("%d", i);
+		}
+
+	>> CEVABIN:
+	C de geçerli değildir redefination hatası verir cpp de geçerlimidir bilmiyorum.
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 14-) [NE YAZAR?]
+	Ekrana ne yazar? continue deyimi akışı nereye yönlendirir?
+
+		int i = 1;
+		do {
+		    printf("%d", i);
+		    i++;
+		    if (i < 5)
+		        continue;
+		} while (0);
+
+	>> CEVABIN:
+	ekranda sadece 1 yazar continue ya bu kodda hiç ulaşılmıyor ama ulaşılsaydı da while koşulu sağlanmayacağından sadece ekranda 1 yazardı.
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 15-) [KODLA]
+	Aşağıdaki kod ekrana sonsuza kadar nec yazıyor. Yalnızca tek bir karakter ekleyerek,
+	silerek ya da değiştirerek 5 kez nec yazmasını sağlayın. En az iki farklı çözüm
+	bulun.
+
+		int n = 5;
+		for (int i = 0; i < n; i--)
+		    printf("nec\n");
+
+	>> KODUN:
+
+	cozum1:		for (int i = 0; i < n; ++i)
+	cozum2:		for (int i = n*2; i > n; i--)	ikinci cozumde tek karakterlik değişikliği buılamadım çözümüm bu :/
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 16-) [NE YAZAR?]
+	Program ekrana ne yazar? Makro açılımı ile ilgili hangi kural devreye giriyor?
+
+		#include <stdio.h>
+		#define printf(x) printf("%d\n", x)
+		int main(void)
+		{
+		    int ival = 10;
+		    printf(ival);
+		}
+
+	>> CEVABIN:
+	markro açılımı: printf("%d\n", ival)
+	kuraldan kastı anlamadım burada normal bir fonksiyonel makro kullanılmış.
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 17-) [KODLA]
+	İki argümanından büyük olanı veren MAX(a, b) fonksiyonel makrosunu doğru
+	parantezlemeyle yazın. Ardından MAX(x++, y) çağrısının neden tehlikeli olduğunu
+	açıklayın.
+
+	>> KODUN:
+
+	#define MAX(a, b)	(a > b ? a : b)
+
+	x++ çağrısı tehlikelidir çünkü makro açılımı şöyle olur:
+		a++ > b ? a++ : b
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 18-) [KODLA]
+	Token-pasting (##) operatörünü kullanarak, verilen tür için swap fonksiyonu üreten
+	make_swap_fn(type) makrosunu yazın. make_swap_fn(int) ve make_swap_fn(double) ile
+	iki fonksiyon üretip kullanın.
+
+	>> KODUN:
+
+	#define make_swap_fn(type)	swap_##type(type* x, type* y){ \
+									type tmp = *x;	\
+									*x = *y;	\
+									*y = tmp;	\
+								}
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 19-) [AÇIKLA]
+	#include <dosya.h> ile #include "dosya.h" arasındaki fark nedir? Başlık dosyalarında
+	include guard neden kullanılır?
+
+	>> CEVABIN:
+	<> ile "" arasıdaki fark aslında çağırılan kodun sistemin veya standardın kodu olup olmadığını ayıklamamıza yarar.
+	<> ile standart kutuphane dosyalarına erişirken "" ile kendi ve 3. parti kodları projemize dahil edebiliyoruz.
+
+	include yapıldıgında aslında kaynak dosyanın basına o header file ı eklemiş oluyoruz. eğer başka dosyalarda bu işi yapmışsa yani 
+	kodun tepesine include ile yapıştırdıysa bu durumda önişlemci program bu kodları tek bir dosya haline getirdiğinde 
+	redefination hatası verir. bu hatayı onlemek için header file yazarı dosyadaki kodları ifndef - endif arasına koyarak 
+	redefination yapılmasının onune gecmiş olurlar.
+
+
+// -----------------------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------------------
+//  KONU 3: Diziler, Yazılar ve sizeof
+// -----------------------------------------------------------------------------------------
+
+Soru 20-) [NE YAZAR?]
+	Ekrana ne yazar? Neden? (Mülakat sorusu)
+
+		#define asize(x) (sizeof(x) / sizeof(x[0]))
+		int a[] = {2, 6, 3, 1};
+		for (int i = -2; i < asize(a) - 2; ++i)
+		    printf("%d ", a[i + 2]);
+
+	>> CEVABIN:
+
+	makro acıldıgında asizeın verdiği tür unsigned idir. dongunun ilk turua bakalım..
+		işaretsiz türden 4 ile işaretli 2 işleme soku8ldugunda sonuc olan 2 yine işaretsizdir.
+	karşılaştırma yapılırken (signed)-2 < (unsigned)2 işlemi işaretsiz türden yapılır, -2 işaretsize cast edilir ve 
+	uintmax -2 sonucunu alır ve karsılastırma ALWAYS FALSE olur EKRANA HİÇBİR ŞEY YAZMAZ.
+		eğer bişey yazmasını istiyorsak i < (int)asize(a) yazarız
+
+// -----------------------------------------------------------------------------------------
+
+Soru 21-) [AÇIKLA]
+	Bir fonksiyon void f(int a[100]) şeklinde bildirilmişse, fonksiyon içinde sizeof(a)
+	neyi verir? Neden?
+
+	>> CEVABIN:
+	sizeof sistemdeki adres türünün byte buyuklugunu verir ve benim sistemde bu 8 byte dır.
+	cunku aslında sen hernekadar 100 yazsanda o anlamsız.. aslında oraya bir adresle cagrı yapılacak.
+	hmm neden 100 yazmıs olabiilir.. belki okuyan kişinin 100 elemanlı dizi adresi gondermesi gerektiğini soylemek için.
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 22-) [AÇIKLA]
+	a[i] ifadesi derleyici tarafından nasıl yorumlanır? Bu bilgiyle i[a] ifadesinin
+	neden geçerli olduğunu açıklayın.
+
+	>> CEVABIN:
+	derleyicinin okuyuşu sağdaki gibidir. iki biçim arasında bir fark yoktur.
+	a[i]	->	*(a + i)
+	i[a]	->	*(i + a)
+
+// -----------------------------------------------------------------------------------------
+
+Soru 23-) [AÇIKLA]
+	char str[SIZE]; dizisinde en fazla kaç karakterlik bir yazı tutulabilir? Neden?
+
+	>> CEVABIN:
+
+	legal olarak SIZE kadar karakterli yazı tutulabilir ama konvensiyona uyulup yazı olduğu belirtecini olan
+	null terminated byte streem karakterini kullanırsak SIZE  -  1 tane karakter girebiliriz.
+
+	ornekle (size = 5 olsun);
+
+	char str[SIZE] = {'B', 'a', 'r', 'a', 'n'};		// geçerlidir ama \0 yok.
+	char str[SIZE] = {'B', 'a', 'r', 'a'};			// geçerlidir, girilmeyen karakterler \0 olur.
+
+// -----------------------------------------------------------------------------------------
+
+Soru 24-) [KODLA]
+	Bir int dizinin elemanlarını ters çeviren void reverse_array(int *p, size_t size)
+	fonksiyonunu yazın.
+
+	>> KODUN:
+
+	void reverse_array(int* p, size_t size){
+		for(size_t i = 0; i < (size - 1) / 2; ++i){
+			int tmp = p[i];
+			p[i] = p[size - 1 - i];
+			p[size - 1 - i] = tmp;
+		}
+	}
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 25-) [KODLA]
+	Bubble sort algoritmasını kullanarak bir int diziyi önce tekler (küçükten büyüğe),
+	sonra çiftler (küçükten büyüğe) olacak şekilde sıralayan fonksiyonu yazın.
+
+	>> KODUN:
+
+	bubble_short(int* p, size_t size){
+		for(size_t i = 0; i < size - 1; ++i){
+			for(size_t k = 0; k < size - 1 - i; ++k){
+				if(p[k] > )
+			}
+		}
+	}
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 26-) [KODLA]
+	Elemanları 0-20 arasında olan bir dizinin tekrar etmeyen (unique) elemanlarını,
+	dizide geçtikleri sırayla yazdıran fonksiyonu yazın. Algoritmanızın karmaşıklığı
+	nedir?
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 27-) [KODLA]
+	Standart kütüphaneyi kullanmadan size_t mystrlen(const char *s), char *mystrcpy(char
+	*dest, const char *src) ve int mystrcmp(const char *s1, const char *s2)
+	fonksiyonlarını yazın.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 28-) [KODLA]
+	Bir yazıdaki her karakterin kaç kez geçtiğini sayıp yalnızca en az bir kez geçenleri
+	ekrana yazan programı yazın.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------------------
+//  KONU 4: Pointerlar, const ve Pointer to Pointer
+// -----------------------------------------------------------------------------------------
+
+Soru 29-) [AÇIKLA]
+	Top-level const ile low-level const arasındaki farkı aşağıdaki iki bildirim
+	üzerinden açıklayın.
+
+		int *const p1 = &x;
+		const int *p2 = &x;
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 30-) [AÇIKLA]
+	Aşağıdaki her bildirim için ptr = &p2; , *ptr = &y; ve **ptr = 888; atamalarından
+	hangilerinin sentaks hatası olduğunu yazın.
+
+		int **const ptr = &p1;          /* (a) */
+		int *const *ptr = &p1;          /* (b) */
+		const int **ptr = &p1;          /* (c) */
+		const int *const *const ptr = &p1; /* (d) */
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 31-) [AÇIKLA]
+	Aşağıdaki kodda p hangi anlamda const'tur: int *const p mi, const int *p mi? Kuralı
+	açıklayın.
+
+		typedef int *IPTR;
+		int x = 10;
+		const IPTR p = &x;
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 32-) [AÇIKLA]
+	Aşağıdaki iki durumu karşılaştırın. Hangisi tanımsız davranıştır? Fiziksel const ile
+	sözleşmesel (contractual) const farkı nedir?
+
+		/* Durum 1 */
+		const int x = 10;
+		int *p = (int *)&x;
+		*p = 99;
+
+		/* Durum 2 */
+		int y = 10;
+		const int *cp = &y;
+		int *ptr = (int *)cp;
+		*ptr = 99;
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 33-) [AÇIKLA]
+	Aşağıdaki fonksiyon için doğru ifade hangisidir: (i) tanımsız davranış, (ii) //code
+	kısmına bağlı, (iii) tanımsız davranış değil. Neden?
+
+		int **baz(void)
+		{
+		    int *ptr = NULL;
+		    /* code */
+		    return &ptr;
+		}
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 34-) [NE YAZAR?]
+	Kod derlenir mi? Çalışınca x ve y'nin değerleri ne olur?
+
+		void foo(int **p1, int **p2)
+		{
+		    int x = **p1;
+		    **p1 = **p2;
+		    **p2 = x;
+		}
+		int main(void)
+		{
+		    int x = 34, y = 67;
+		    int *p1 = &x, *p2 = &y;
+		    foo(&p1, &p2);
+		}
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 35-) [KODLA]
+	Adresini ve boyutunu aldığı int dizinin hem en küçük hem en büyük elemanının
+	adresini çağıran koda bildiren fonksiyonu yazın:
+
+		void get_array_min_max(const int *pa, size_t size,
+		                       int **ptr_min, int **ptr_max);
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 36-) [KODLA]
+	char *names[] = {"ali", "veli", ...}; şeklinde bir pointer dizisini ekrana yazdıran
+	print_names fonksiyonunu yazın. Parametrede const'u nereye koymalısınız? char *const
+	* ile const char ** farkını açıklayın.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 37-) [KODLA]
+	Aynı pointer dizisini isimlere göre alfabetik sıralayan sort_names fonksiyonunu
+	yazın. Yazıların kendilerini değil, dizideki pointerları takas edin.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 38-) [AÇIKLA]
+	Fonksiyonların geri döndürebileceği adresler hangi ömür kategorilerinden olabilir?
+	Hangisini döndürmek tanımsız davranıştır?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 39-) [AÇIKLA]
+	char *p = "ali"; p[0] = 'A'; kodunda sorun nedir? char s[] = "ali"; s[0] = 'A'; ile
+	farkı nedir?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------------------
+//  KONU 5: void, void* ve Bellek Blokları (memset, memcpy, memmove, memcmp, memchr)
+// -----------------------------------------------------------------------------------------
+
+Soru 40-) [AÇIKLA]
+	void bir incomplete type'tır. Bu yüzden void ile yapılamayan 3 şeyi sayın. Hangi
+	ifadelerin türü void olabilir?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 41-) [AÇIKLA]
+	C'de (C23 öncesi) int bar(); ile int bar(void); bildirimlerinin farkı nedir?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 42-) [AÇIKLA]
+	void *vptr; için aşağıdakilerden hangileri geçerlidir, hangileri hatalıdır? Neden?
+
+		*vptr
+		vptr[2]
+		vptr + 1
+		vptr = &ival;
+		vptr == NULL
+		sizeof(vptr)
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 43-) [AÇIKLA]
+	int *iptr = vptr; ataması C'de ve C++'ta geçerli midir? Her iki dilde de geçerli
+	olması için nasıl yazılmalıdır?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 44-) [AÇIKLA]
+	void ** türü generic bir pointer türü müdür? T x = &x; ifadesinin geçerli olması
+	için T hangi tür olmalıdır?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 45-) [KODLA]
+	Türden bağımsız takas yapan fonksiyonu yazın. Ardından iki int, iki double ve iki
+	dizinin tamamını takas ederek test edin. Son olarak a1 dizisinin ilk 3 elemanını a2
+	dizisinin (4 elemanlı) son 3 elemanıyla takas edin.
+
+		void gswap(void *vp1, void *vp2, size_t size);
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 46-) [AÇIKLA]
+	gswap fonksiyonunun içinde void* parametreleri neden char*'a dönüştürüyoruz?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 47-) [NE YAZAR?]
+	int'in 4 byte olduğu bir sistemde her printf ne yazar? Neden?
+
+		int x;
+		memset(&x, 0, sizeof(x));   printf("%d\n", x);
+		memset(&x, 255, sizeof(x)); printf("%d\n", x);
+		memset(&x, 1, sizeof(x));   printf("%d\n", x);
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 48-) [KODLA]
+	Kendi mymemset ve mymemcpy fonksiyonlarınızı yazın. Geri dönüş değerleri ne
+	olmalıdır?
+
+		void *mymemset(void *vp, int c, size_t n);
+		void *mymemcpy(void *dest, const void *src, size_t n);
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 49-) [AÇIKLA]
+	Aşağıdaki iki çağrının farkı nedir? Hangisi tanımsız davranıştır? Kendi
+	memmove'unuzu yazsaydınız çakışma durumunu nasıl çözerdiniz?
+
+		char s[] = "murat gunay";
+		memcpy(s + 3, s, 6);
+		memmove(s + 3, s, 6);
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 50-) [AÇIKLA]
+	Aşağıdaki kodda iki hata var. Bulun ve düzeltin.
+
+		int a[SIZE], b[SIZE];
+		/* ... */
+		if (memcpy(a, b, sizeof(a)))
+		    printf("esit");
+		else
+		    printf("esit degil");
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 51-) [KODLA]
+	char str[] = "murat gunay"; yazısında "rat" alt yazısını arayın; bulursanız bu üç
+	karakterin yerine '!' koyun (strstr + memset).
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 52-) [KODLA]
+	Bir diziyi türden bağımsız olarak ters çeviren fonksiyonu yazın. İçeride gswap'ı
+	kullanın.
+
+		void *greverse(void *vp, size_t arr_size, size_t elem_size);
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 53-) [KODLA]
+	Bir dizide türden bağımsız arama yapan fonksiyonu yazın. Bulursa elemanın adresini,
+	bulamazsa NULL döndürsün (memcmp kullanın). main'de bir int dizide test edip bulunan
+	elemanın indisini yazdırın.
+
+		void *gsearch(const void *vp, size_t arr_size,
+		              size_t elem_size, const void *vpkey);
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 54-) [KODLA]
+	Kullanıcıdan bir dosya ismi alın ve yeni bir isme kopyalayın. Uzantı yoksa .txt
+	ekleyin, uzantı .jpeg ise .png yapın, .xls ise uzantıyı silin (strrchr, strcmp,
+	strcpy, strcat).
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------------------
+//  KONU 6: Function Pointers, Callback, qsort, bsearch, atexit
+// -----------------------------------------------------------------------------------------
+
+Soru 55-) [AÇIKLA]
+	Aşağıdaki fonksiyonların türlerini ve adreslerinin türlerini yazın.
+
+		int func(int);
+		int func2(int, int);
+		int strcmp(const char *, const char *);
+		double baz(double);
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 56-) [AÇIKLA]
+	Function-to-pointer conversion nedir? Bir ifade içinde func ile &func yazmak
+	arasında fark var mıdır?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 57-) [AÇIKLA]
+	Aşağıdaki parametre bildirimlerini derleyici nasıl yorumlar?
+
+		void f1(int a[100]);
+		void f2(int x(int));
+		void f3(int p[][20]);
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 58-) [KODLA]
+	Aşağıdakileri typedef KULLANMADAN yazın:
+	(a) strlen'in adresiyle ilk değer verilen pointer
+	(b) strcmp'nin adresiyle ilk değer verilen fp pointerı
+	(c) fp'nin adresini tutan pointer
+	(d) strcmp türünden fonksiyonların adreslerini tutan 10 elemanlı dizi
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 59-) [KODLA]
+	İki parametresi strcmp türünden fonksiyon pointer'ı olan ve strcmp türünden bir
+	fonksiyon adresi döndüren foo fonksiyonunu önce typedef'siz, sonra typedef ile
+	bildirin.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 60-) [NE YAZAR?]
+	Hangi satırlar geçerlidir, her biri ne yazar?
+
+		void f1(void) { printf("f1 "); }
+		void (*fp)(void) = f1;
+		fp();
+		(*fp)();
+		f1();
+		(&f1)();
+		(*f1)();
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 61-) [AÇIKLA]
+	func(foo()) ile func(foo) çağrıları arasındaki fark nedir?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 62-) [KODLA]
+	ctype.h'deki test fonksiyonlarından birini callback olarak alıp, ASCII tablosunda
+	(0-127) o testi geçen karakterleri yazdıran fonksiyonu yazın. isupper, isdigit,
+	ispunct ile çağırın.
+
+		void print_chars(const char *pfname, int (*fptest)(int));
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 63-) [KODLA]
+	qsort ile bir int diziyi küçükten büyüğe, bir double diziyi büyükten küçüğe
+	sıralayın. Karşılaştırma fonksiyonlarını kendiniz yazın.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 64-) [AÇIKLA]
+	int karşılaştırma fonksiyonunda return *(const int *)vp1 - *(const int *)vp2;
+	yazmanın riski nedir?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 65-) [KODLA]
+	char *names[] = {"ali", "abdullah", "adem", ...}; dizisini qsort ile alfabetik
+	sıralayın; hiç uyarı/hata olmasın. Karşılaştırma fonksiyonunda vp1'in neyin adresi
+	olduğuna dikkat edin.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 66-) [KODLA]
+	qsort ile aynı imzaya sahip, bubble sort kullanan generic sıralama fonksiyonunu
+	yazın.
+
+		void gbsort(void *vpa, size_t arr_size, size_t elem_size,
+		            int (*fcmp)(const void *, const void *));
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 67-) [KODLA]
+	Rastgele değerlerle dolu bir int diziyi qsort ile sıralayın, sonra kullanıcıdan
+	alınan değeri bsearch ile arayıp indisini yazın. bsearch'ün ön koşulu nedir?
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 68-) [KODLA]
+	Ödev: koşulu sağlayan elemanları dizinin başına toplayan ve ilk sağlamayan elemanın
+	adresini döndüren generic partition fonksiyonunu yazın. Asallık testini sarmalayan
+	bir f_isprime ile test edin.
+
+		void *gpartition(void *vpa, size_t size, size_t sz,
+		                 int (*fp)(const void *));
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 69-) [KODLA]
+	Kullanıcıdan bir karakter ve bir test ismi ("isupper", "isdigit" ...) alın. Bir
+	function pointer dizisi ve paralel bir isim dizisi (eşleme mantığı) kullanarak o
+	testi çalıştırıp sonucu yazdırın.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 70-) [KODLA]
+	Bir modül yazın: func() varsayılan olarak foo'yu çağırsın; FPTR set_func(FPTR f) ile
+	func'ın çağıracağı fonksiyon değiştirilebilsin ve set_func eski fonksiyonun adresini
+	döndürsün. .h ve .c dosyası olarak ayırın.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 71-) [NE YAZAR?]
+	Program sonlanırken ekrana ne yazar?
+
+		atexit(f1);
+		atexit(f2);
+		atexit(f3);
+		exit(EXIT_SUCCESS);
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 72-) [KODLA]
+	atexit benzeri bir mekanizma yazın: f_register(FPTR) ile fonksiyonlar kaydedilsin,
+	run_all() çağrıldığında kayıt sırasının TERSİNE çağrılsın.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 73-) [AÇIKLA]
+	Object pointer'larla function pointer'ların bellekte aynı boyutta olması garanti
+	midir?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------------------
+//  KONU 7: Çok Boyutlu Diziler
+// -----------------------------------------------------------------------------------------
+
+Soru 74-) [NE YAZAR?]
+	int'in 4 byte olduğu bir sistemde ne yazar?
+
+		int a[10][20];
+		printf("%zu %zu %zu\n", sizeof(a), sizeof(a[0]), sizeof(a[0][0]));
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 75-) [AÇIKLA]
+	int a[10][20]; için a, a[0], &a, &a[0][0] ifadelerinin türlerini yazın. a + 1 ile
+	a[0] + 1 adresleri arasında kaç byte fark vardır?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 76-) [AÇIKLA]
+	Hangi ilk değer verme(ler) geçerlidir? Neden?
+
+		int a[][]  = {1, 2, 3, 4, 5, 6, 7, 8};
+		int b[][3] = {1, 2, 3, 4, 5, 6, 7, 8};
+		int c[5][] = {1, 2, 3, 4, 5, 6, 7, 8};
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 77-) [NE YAZAR?]
+	a[2][1] ve a[2][2] değerleri nedir?
+
+		int a[5][3] = {1, 2, 3, 4, 5, 6, 7, 8};
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 78-) [AÇIKLA]
+	int *p = a; (a: int a[10][20]) neden uyarı verir? 2 boyutlu diziyi tek boyutlu gibi
+	dolaşmak için p'ye geçerli olarak hangi 4 yolla ilk değer verebilirsiniz?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 79-) [KODLA]
+	Elemanları 20 elemanlı int dizi olan bir diziyi rastgele değerlerle dolduran ve
+	yazdıran iki fonksiyon yazın. Birini p[i][k], diğerini (*p)[k] ve ++p kullanarak
+	yazın.
+
+		void set_array_20(int (*p)[20], size_t arr_size);
+		void print_array_20(int (*p)[20], size_t arr_size);
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 80-) [KODLA]
+	Satır ve sütun sayısını parametre olarak alan, matrisi tek boyutlu dizi gibi işleyen
+	set_matrix_random(int *p, size_t row, size_t col) fonksiyonunu yazın; farklı boyutlu
+	3 matrisle çağırın.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 81-) [KODLA]
+	char names[5][20] = {"veli", "ali", ...}; dizisindeki isimlerin ilk harflerini
+	büyütün, sonra diziyi strcpy ile alfabetik sıralayın.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 82-) [KODLA]
+	Aynı names dizisini değiştirmeden, sıralı halini tutan bir char * dizisi oluşturun
+	(pointerları sıralayın). Orijinali ve sıralı hali ayrı ayrı yazdırın.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 83-) [AÇIKLA]
+	char names[10][20] ile char *p[10] arasındaki farkı bellek yerleşimi ve sizeof
+	açısından açıklayın.
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------------------
+//  KONU 8: Yazı-Sayı Dönüşümleri ve string.h'nin Kalanları
+// -----------------------------------------------------------------------------------------
+
+Soru 84-) [KODLA]
+	atoi kullanmadan, rakamlardan oluşan bir yazıyı int'e çeviren fonksiyonu yazın.
+	Ardından başında '-' olabilecek şekilde geliştirin.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 85-) [KODLA]
+	dd-aa-yyyy biçimindeki bir tarih yazısından gün, ay ve yılı atoi ile ayrı ayrı elde
+	edin.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 86-) [AÇIKLA]
+	atoi ile strtol arasındaki fark nedir? strtol'un ikinci parametresi (endptr) ne işe
+	yarar? "123abc" için endptr nereyi gösterir?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 87-) [KODLA]
+	itoa kullanmadan bir int değeri yazıya çeviren fonksiyon yazın (negatif sayı ve 0
+	durumlarını da düşünün).
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 88-) [KODLA]
+	sprintf kullanarak murat001.txt, murat002.txt, ..., murat123.txt dosya isimlerini
+	üretip ekrana yazın. sprintf yerine snprintf kullanmanın faydası nedir?
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 89-) [KODLA]
+	"87 912 74347 6" yazısındaki dört tamsayıyı sscanf ile dört değişkene alın.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 90-) [NE YAZAR?]
+	Ekrana ne yazar?
+
+		char str1[20] = "murat";
+		char str2[20] = "aksakal";
+		strncat(str1, str2, 5);
+		printf("%s\n", str1);
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 91-) [AÇIKLA]
+	strncpy(dest, src, n) çağrısında n <= strlen(src) ise ne olur? Bu neden
+	tehlikelidir, nasıl önlenir?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 92-) [KODLA]
+	"ali,veli ve ayse; bugun derse geldi!" yazısını strtok ile kelimelerine ayırıp her
+	kelimeyi bir satıra yazın. strtok orijinal yazıyı değiştirir mi?
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------------------
+//  KONU 9: Dinamik Bellek Yönetimi
+// -----------------------------------------------------------------------------------------
+
+Soru 93-) [AÇIKLA]
+	Statik, otomatik ve dinamik ömürlü nesneleri karşılaştırın. Dinamik bellek yönetimi
+	daha pahalı ve hataya açıkken neden kullanırız? Üç durum sayın.
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 94-) [AÇIKLA]
+	Memory leak, dangling pointer, double free ve fragmentation kavramlarını birer
+	cümleyle açıklayın.
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 95-) [AÇIKLA]
+	malloc, calloc ve realloc'un bloğu hangi değerlerle verdiğini yazın. 10000 byte'lık
+	5 tahsisat mı, 50 byte'lık 1000 tahsisat mı daha az bellek kaplar? Neden?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 96-) [AÇIKLA]
+	Aşağıdaki her satır için tanımsız davranış olup olmadığını söyleyin.
+
+		free(NULL);
+		int a[10]; free(a);
+		int *p = malloc(400); free(p + 10);
+		int *q = p; free(p); free(q);
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 97-) [KODLA]
+	Başarısız olursa stderr'e mesaj yazıp programı EXIT_FAILURE ile sonlandıran
+	checked_malloc fonksiyonunu yazın.
+
+		void *checked_malloc(size_t nbytes);
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 98-) [AÇIKLA]
+	Aşağıdaki kodda realloc başarısız olursa ne olur? Kodu güvenli hale getirin.
+
+		pd = (int *)realloc(pd, (cnt + 1) * sizeof(int));
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 99-) [AÇIKLA]
+	Aşağıdaki fonksiyon statik bir dizinin adresini döndürüyor. Kod hatalı mı? pwd1 ve
+	pwd2 neyi gösterir? Doğru kullanımı yazın.
+
+		char *get_random_pwd(void)
+		{
+		    static char pwd[41];
+		    /* pwd'yi rastgele harflerle doldurur */
+		    return pwd;
+		}
+
+		char *pwd1 = get_random_pwd();
+		char *pwd2 = get_random_pwd();
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 100-) [KODLA]
+	get_random_pwd fonksiyonunu dinamik ömürlü nesne döndürecek şekilde yeniden yazın.
+	main'de 10 şifre üretip yazdırın ve hepsini free edin.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 101-) [KODLA]
+	Kendi strdup'ınızı yazın.
+
+		char *mystrdup(const char *str);
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 102-) [KODLA]
+	s1 ve s2'yi değiştirmeden birleşmiş halini dinamik bir blokta döndüren fonksiyonu
+	yazın.
+
+		char *mystrconcat(const char *s1, const char *s2);
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 103-) [AÇIKLA]
+	Aşağıdaki satırda neden memory leak oluşur?
+
+		char *p = mystrconcat(mystrconcat(s1, s2), "murat");
+		/* ... */
+		free(p);
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 104-) [KODLA]
+	Satır ve sütun sayısı çalışma zamanında belli olan bir matrisi int ** ile, her satır
+	ayrı malloc edilecek şekilde oluşturun; rastgele doldurup yazdırın ve doğru sırayla
+	free edin.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 105-) [KODLA]
+	Aynı matrisi bu kez tek parça (contiguous) bir blokta tutun ama ptrM[i][k] şeklinde
+	erişilebilsin. Kaç malloc ve kaç free gerekir?
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 106-) [KODLA]
+	Kullanıcı 'h' girene kadar sayı alan ve her sayıda realloc ile büyüyen dinamik bir
+	dizi yazın. Sonra diziyi sıralayıp mynumbers.txt dosyasına yazın.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 107-) [AÇIKLA]
+	Yukarıdaki programda her eklemede realloc yapmak sona eklemeyi O(n) yapar. Capacity
+	ve size tutarak amortized constant time'a nasıl inersiniz? Kodlayın.
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 108-) [AÇIKLA]
+	T *foo(void); bildirimini gören biri neyi bilmek ister? Döndürülen adresin free
+	edilip edilmeyeceğini nasıl anlarsınız? void bar(T *p) için out ve in-out parametre
+	farkı nedir?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------------------
+//  KONU 10: Storage Class Specifiers, Linkage, Type Qualifiers
+// -----------------------------------------------------------------------------------------
+
+Soru 109-) [AÇIKLA]
+	Declaration ile definition farkı nedir? int x; ile extern int y; bellekte yer ayırma
+	açısından nasıl farklıdır?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 110-) [AÇIKLA]
+	C'deki 4 scope kategorisini açıklayın. Fonksiyon prototipinde iki parametreye aynı
+	isim verilirse ne olur?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 111-) [AÇIKLA]
+	Internal, external ve no linkage kavramlarını açıklayın. Global bir değişkenin ya da
+	fonksiyonun başına static koymak neyi değiştirir?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 112-) [AÇIKLA]
+	C'de global bir const değişken hangi bağlantıya sahiptir? C++'ta durum nedir?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 113-) [AÇIKLA]
+	Statik ömürlü bir nesneye ilk değer verilmezse değeri ne olur? Otomatik ömürlüde?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 114-) [AÇIKLA]
+	auto ve register anahtar sözcükleri bugün C'de neden kullanılmaz? register ile
+	nitelenen bir değişkenin adresini alabilir misiniz?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 115-) [KODLA]
+	İki .c dosyası ve bir .h dosyasıyla bir örnek kurun: bir global değişken diğer
+	dosyadan erişilebilsin, biri erişilemesin; bir fonksiyon dışa açık olsun, biri
+	yalnızca kendi dosyasında kullanılsın. PRIVATE / PUBLIC makrolarını kullanın.
+
+	>> KODUN:
+
+	/* kodunu buraya yaz */
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 116-) [AÇIKLA]
+	volatile ne işe yarar? Aşağıdaki bildirimlerde volatile olan nedir?
+
+		volatile int *p1 = PRXT;
+		int *volatile p2 = PRXT;
+		const volatile int *p3 = PRXT;
+		const volatile int *const p4 = PRXT;
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 117-) [AÇIKLA]
+	const volatile int bir nesne mantıklı mıdır? Hangi durumda kullanılır?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 118-) [AÇIKLA]
+	restrict anahtar sözcüğü ne anlama gelir? Aşağıdakilerden hangisi geçerlidir?
+	memcpy'nin parametreleri neden restrict'tir?
+
+		restrict int *p = &x;
+		int restrict *p = &x;
+		int *restrict p = &x;
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 119-) [AÇIKLA]
+	Aşağıdaki iki bildirim aynı dosyada bulunursa ne olur?
+
+		void func(int);
+		void func(const int);
+
+		void g(int *);
+		void g(int *const p);
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 120-) [AÇIKLA]
+	const int *foo(void); bildirimi çağıran koda ne söyler? *foo() = 12; yazılabilir mi?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+Soru 121-) [AÇIKLA]
+	const int x = 10; ile tanımlanan x, int a[x]; dizi boyutunda (global) ya da case x:
+	etiketinde kullanılabilir mi? Neden?
+
+	>> CEVABIN:
+
+
+
+
+// -----------------------------------------------------------------------------------------
