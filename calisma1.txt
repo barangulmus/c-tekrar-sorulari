@@ -403,10 +403,14 @@ Soru 25-) [KODLA]
 
 	>> KODUN:
 
-	bubble_short(int* p, size_t size){
-		for(size_t i = 0; i < size - 1; ++i){
-			for(size_t k = 0; k < size - 1 - i; ++k){
-				if(p[k] > )
+	bubble_short(int* p, size_t size) {
+		for (size_t i = 0; i < size - 1; ++i) {
+			for (size_t k = 0; k < size - 1 - i; ++k) {
+				if ((p[k] % 2 == 0 && p[k + 1] % 2 == 1) || (p[k] % 2 == p[k + 1] % 2) && p[k] > p[k + 1]) {
+					int tmp = p[k];
+					p[k] = p[k + 1];
+					p[k + 1] = tmp;
+				}
 			}
 		}
 	}
@@ -423,9 +427,19 @@ Soru 26-) [KODLA]
 
 	>> KODUN:
 
-	/* kodunu buraya yaz */
+	void write_uniques(int* p, size_t size){
+		for(size_t i = 0; i < size; ++i){
+			size_t k;
+			for(k = 0; k < size; ++k)
+				if(k != i && p[k] == p[i])
+					break;
 
+			if(k == size)
+				printf("%d", p[i]);
+		}
+	}
 
+	algoritma karmaşıklığı O(n)
 
 
 // -----------------------------------------------------------------------------------------
@@ -437,7 +451,13 @@ Soru 27-) [KODLA]
 
 	>> KODUN:
 
-	/* kodunu buraya yaz */
+	size_t mystrlen(const char* s) {
+		size_t cnt = 0;
+		while (*(s + cnt))
+			++cnt;
+
+		return cnt;
+	}
 
 
 
@@ -450,7 +470,15 @@ Soru 28-) [KODLA]
 
 	>> KODUN:
 
-	/* kodunu buraya yaz */
+	void counterStr(const char* p) {
+		char tmp[255] = { 0 };
+		for (size_t i = 0; p[i] != '\0'; ++i)
+			++tmp[*(p+i)];
+
+		for (size_t i = 0; i < 255; ++i)
+			if (tmp[i] == 1)
+				printf("%c ", i);
+	}
 
 
 
